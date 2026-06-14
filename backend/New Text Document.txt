@@ -1,0 +1,11 @@
+from pymongo import MongoClient
+
+uri = "mongodb+srv://zadmin:YOUR_PASSWORD@zlovur.6gpuskv.mongodb.net/?retryWrites=true&w=majority"
+
+client = MongoClient(uri, serverSelectionTimeoutMS=10000)
+
+try:
+    print(client.server_info())
+    print("MongoDB Connected")
+except Exception as e:
+    print("Error:", e)

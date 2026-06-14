@@ -1,0 +1,48 @@
+use_default_settings: true
+
+general:
+  debug: false
+  instance_name: "AI Chat Search"
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "en"
+
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  secret_key: "your-secret-key-change-this"
+  base_url: "http://localhost:8080/"
+  image_proxy: false
+
+ui:
+  static_use_hash: false
+  default_locale: "en"
+  query_in_title: false
+  results_on_new_tab: false
+  simple_style: ""
+
+enabled_plugins:
+  - 'Hash plugin'
+  - 'Self Information'
+  - 'Tracker URL remover'
+
+engines:
+  - name: google
+    engine: google
+    shortcut: g
+    use_mobile_ui: false
+
+  - name: bing
+    engine: bing
+    shortcut: b
+
+  - name: duckduckgo
+    engine: duckduckgo
+    shortcut: d
+
+  - name: wikipedia
+    engine: wikipedia
+    shortcut: w
+    base_url: 'https://en.wikipedia.org/'

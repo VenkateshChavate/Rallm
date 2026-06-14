@@ -1,0 +1,109 @@
+version: '3.9'
+
+services:
+  # ─── Frontend ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ai-chat-frontend
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_API_URL=http://nginx
+    depends_on:
+      - backend
+    networks:
+      - ai-chat-network
+
+  # ─── Backend ──────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ai-chat-backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - SEARXNG_URL=http://searxng:8080
+    depends_on:
+      - qdrant
+      - ollama
+      - searxng
+    networks:
+      - ai-chat-network
+    volumes:
+      - ./backend:/app
+
+  # ─── Qdrant ───────────────────────────────────────────────
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: ai-chat-qdrant
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      - "6333:6333"
+    networks:
+      - ai-chat-network
+
+  # ─── Ollama ───────────────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-chat-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - ai-chat-network
+    # Uncomment for GPU support:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # ─── SearXNG ──────────────────────────────────────────────
+  searxng:
+    image: searxng/searxng:latest
+    container_name: ai-chat-searxng
+    restart: unless-stopped
+    volumes:
+      - ./docker/searxng:/etc/searxng
+    environment:
+      - SEARXNG_BASE_URL=http://searxng:8080
+    networks:
+      - ai-chat-network
+    ports:
+      - "8080:8080"
+
+  # ─── Nginx ────────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: ai-chat-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - ai-chat-network
+
+networks:
+  ai-chat-network:
+    driver: bridge
+
+volumes:
+  qdrant_data:
+  ollama_data:
